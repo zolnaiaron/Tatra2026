@@ -17,6 +17,14 @@
       "destination": "/obgyifi/program.html"
     },
     {
+      "source": "/szilveszter",
+      "destination": "/obgyifi/szilveszer.html"
+    },
+    {
+      "source": "/szilveszter/",
+      "destination": "/obgyifi/szilveszer.html"
+    },
+    {
       "source": "/obgyifi/szolgalat",
       "destination": "/obgyifi/szolgalat.html"
     },
@@ -31,6 +39,14 @@
     {
       "source": "/obgyifi/program/",
       "destination": "/obgyifi/program.html"
+    },
+    {
+      "source": "/obgyifi/szilveszter",
+      "destination": "/obgyifi/szilveszer.html"
+    },
+    {
+      "source": "/obgyifi/szilveszter/",
+      "destination": "/obgyifi/szilveszer.html"
     },
     {
       "source": "/obgyifi/fiukor/projekt",
