@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ifi szilveszteri party</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Unbounded:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#070a1f;--violet:#1b1240;--gold:#f5c86a;--white:#f7f5ff;--blue:#8fc7ff;--glass:rgba(255,255,255,.06);--line:rgba(255,255,255,.14)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:400 17px/1.65 Manrope,system-ui,sans-serif;color:var(--white);background:linear-gradient(180deg,var(--bg),var(--violet) 55%,var(--bg));background-color:var(--bg);overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+main,footer{position:relative;z-index:1;max-width:860px;margin:auto;padding:0 18px}
+section{margin-top:88px}
+h1,h2,.num{font-family:Unbounded,system-ui,sans-serif}
+header{text-align:center;padding-top:64px}
+h1{font-size:clamp(2rem,8.5vw,4.6rem);font-weight:800;line-height:1.1;color:var(--gold);text-shadow:0 0 34px rgba(245,200,106,.4)}
+header p{margin-top:14px;font-size:1.15rem;color:var(--blue)}
+h2{font-size:clamp(1.35rem,5vw,2rem);font-weight:500;text-align:center;margin-bottom:28px}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:22px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);padding:22px}
+.timers{max-width:560px;margin:36px auto 0;text-align:center}
+.timer{padding:16px 10px}
+.timer h3{font-size:.95rem;font-weight:600;color:var(--blue);margin-bottom:6px}
+.digits{display:grid;grid-template-columns:repeat(4,1fr)}
+.num{display:block;font-size:clamp(1.5rem,7vw,2.6rem);font-weight:800;font-variant-numeric:tabular-nums}
+.digits small{color:#c9c5e6;font-size:.75rem}
+.state{font:800 1.3rem/1.4 Unbounded,sans-serif;color:var(--gold);margin-bottom:8px}
+.lights{display:block;width:100%;margin-bottom:14px;overflow:visible}
+.lights g{filter:drop-shadow(0 0 5px currentColor);animation:blink 3s ease-in-out infinite}
+@keyframes blink{50%{opacity:.35}}
+.still .lights g{animation:none}
+ol+.lights{margin-top:28px}
+.intro{font-size:1.08rem}.intro p+p{margin-top:14px}
+ol{list-style:none;margin-left:22px}
+li:not(:last-child)::after{content:"";position:absolute;left:-36px;top:62px;bottom:-36px;width:2px;background:var(--gold)}
+li{position:relative;margin:0 0 16px 34px;padding:16px 20px}
+.ico{position:absolute;left:-57px;top:18px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--violet);border:2px solid var(--gold);font-size:1.25rem}
+time{font-weight:700;color:var(--gold)}
+#ejfel{border-color:var(--gold);box-shadow:0 0 38px rgba(245,200,106,.28)}
+form{max-width:520px;margin:auto}
+.lead{text-align:center;margin:-14px 0 22px}
+label,legend{font-weight:600}
+input[type=text]{width:100%;margin:6px 0 20px;padding:14px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--white);font:inherit}
+fieldset{border:0}
+.opt{display:flex;gap:10px;align-items:center;margin-top:8px;padding:13px 14px;border:1px solid var(--line);border-radius:12px;cursor:pointer;font-weight:400}
+.opt:has(:checked){border-color:var(--gold);background:rgba(245,200,106,.12)}
+input[type=radio]{accent-color:var(--gold)}
+button{width:100%;margin-top:22px;padding:16px;border:0;border-radius:999px;background:var(--gold);color:#1b1240;font:700 1.05rem Manrope,sans-serif;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#msg{margin-top:14px;text-align:center;font-weight:700;min-height:1.6em}
+.hp{position:absolute;left:-9999px}
+#fx{position:fixed;right:10px;bottom:10px;z-index:2;width:auto;margin:0;padding:8px 14px;font-size:.8rem;background:#1b1240;color:var(--white);border:1px solid var(--line)}
+footer{text-align:center;padding-top:80px;padding-bottom:40px;color:#c9c5e6}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<button type="button" id="fx">Animáció ki</button>
+<main>
+<header>
+  <h1>IFI SZILVESZTERI PARTY</h1>
+  <p>Búcsúztassuk együtt 2026-ot!</p>
+  <div class="timers">
+    <div class="card timer" id="t1"><h3>A buli kezdetéig</h3><div class="digits"></div></div>
+    <div class="card timer" id="t2" hidden><p class="state">Elkezdődött a buli! 🎉</p><h3>Az új év kezdetéig</h3><div class="digits"></div></div>
+    <div class="card timer" id="t3" hidden><p class="state">Boldog új évet! 🥂</p><h3>Ennyi ideje vagyunk 2027-ben!</h3><div class="digits"></div></div>
+  </div>
+</header>
+
+<section>
+  <svg class="lights" viewBox="0 0 600 55" aria-hidden="true"><path d="M0 8Q100 60 200 8Q300 60 400 8Q500 60 600 8" fill="none" stroke="#6d6890" stroke-width="1.5"/><g style="color:#f5c86a;animation-delay:-0.0s"><path d="M28 20.5v5" stroke="#6d6890" stroke-width="3"/><ellipse cx="28" cy="30.5" rx="4" ry="6" fill="currentColor"/></g><g style="color:#8fc7ff;animation-delay:-1.75s"><path d="M76 32.5v5" stroke="#6d6890" stroke-width="3"/><ellipse cx="76" cy="42.5" rx="4" ry="6" fill="currentColor"/></g><g style="color:#f5c86a;animation-delay:-0.5s"><path d="M124 32.5v5" stroke="#6d6890" stroke-width="3"/><ellipse cx="124" cy="42.5" rx="4" ry="6" fill="currentColor"/></g><g style="color:#8fc7ff;animation-delay:-2.25s"><path d="M172 20.5v5" stroke="#6d6890" stroke-width="3"/><ellipse cx="172" cy="30.5" rx="4" ry="6" fill="currentColor"/></g><g style="color:#f5c86a;animation-delay:-1.0s"><path d="M228 20.5v5" stroke="#6d6890" stroke-width="3"/><ellipse cx="228" cy="30.5" rx="4" ry="6" fill="currentColor"/></g><g style="color:#8fc7ff;animation-delay:-2.75s"><path d="M276 32.5v5" stroke="#6d6890" stroke-width="3"/><ellipse cx="276" cy="42.5" rx="4" ry="6" fill="currentColor"/></g><g style="color:#f5c86a;animation-delay:-1.5s"><path d="M324 32.5v5" stroke="#6d6890" stroke-width="3"/><ellipse cx="324" cy="42.5" rx="4" ry="6" fill="currentColor"/></g><g style="color:#8fc7ff;animation-delay:-0.25s"><path d="M372 20.5v5" stroke="#6d6890" stroke-width="3"/><ellipse cx="372" cy="30.5" rx="4" ry="6" fill="currentColor"/></g><g style="color:#f5c86a;animation-delay:-2.0s"><path d="M428 20.5v5" stroke="#6d6890" stroke-width="3"/><ellipse cx="428" cy="30.5" rx="4" ry="6" fill="currentColor"/></g><g style="color:#8fc7ff;animation-delay:-0.75s"><path d="M476 32.5v5" stroke="#6d6890" stroke-width="3"/><ellipse cx="476" cy="42.5" rx="4" ry="6" fill="currentColor"/></g><g style="color:#f5c86a;animation-delay:-2.5s"><path d="M524 32.5v5" stroke="#6d6890" stroke-width="3"/><ellipse cx="524" cy="42.5" rx="4" ry="6" fill="currentColor"/></g><g style="color:#8fc7ff;animation-delay:-1.25s"><path d="M572 20.5v5" stroke="#6d6890" stroke-width="3"/><ellipse cx="572" cy="30.5" rx="4" ry="6" fill="currentColor"/></g></svg>
+  <div class="card intro">
+    <p>Sziasztok!</p>
+    <p>Mindenkit szeretettel várunk az idei év utolsó ifis alkalmára, a szilveszteri bulira, ahol együtt várjuk az új évet!</p>
+    <p>Mire számíthattok? Lesz egy kis áhítat és beszélgetés, utána pedig készülünk nektek jó kis játékokkal, ahol egymás ellen is versenyezhetünk!</p>
+    <p>Aki pedig még bírja energiával, azzal az este további részében társasozunk, LAN Partyzunk, és természetesen az év első közös vacsorája sem maradhat el!</p>
+    <p>Gyertek minél többen, zárjuk együtt az évet!</p>
+  </div>
+</section>
+
+<section>
+  <h2>Az este programja</h2>
+  <ol>
+    <li class="card"><span class="ico" aria-hidden="true">📖</span><time>22:00 – 22:20</time><p>Áhítat és beszélgetés</p></li>
+    <li class="card"><span class="ico" aria-hidden="true">🏆</span><time>22:30 – 23:50</time><p>Vetélkedő</p></li>
+    <li class="card" id="ejfel"><span class="ico" aria-hidden="true">🎆</span><time>00:00</time><p>Tűzijáték és pezsgő – kint együtt visszaszámolunk az új évig.</p></li>
+    <li class="card"><span class="ico" aria-hidden="true">🍽️</span><time>00:20</time><p>Az év első vacsorája</p></li>
+    <li class="card"><span class="ico" aria-hidden="true">🎲</span><time>01:00 – kifulladásig</time><p>Társasjáték / LAN Party</p></li>
+  </ol>
+  <svg class="lights" viewBox="0 0 600 55" aria-hidden="true"><path d="M0 8Q100 60 200 8Q300 60 400 8Q500 60 600 8" fill="none" stroke="#6d6890" stroke-width="1.5"/><g style="color:#f5c86a;animation-delay:-0.0s"><path d="M28 20.5v5" stroke="#6d6890" stroke-width="3"/><ellipse cx="28" cy="30.5" rx="4" ry="6" fill="currentColor"/></g><g style="color:#8fc7ff;animation-delay:-1.75s"><path d="M76 32.5v5" stroke="#6d6890" stroke-width="3"/><ellipse cx="76" cy="42.5" rx="4" ry="6" fill="currentColor"/></g><g style="color:#f5c86a;animation-delay:-0.5s"><path d="M124 32.5v5" stroke="#6d6890" stroke-width="3"/><ellipse cx="124" cy="42.5" rx="4" ry="6" fill="currentColor"/></g><g style="color:#8fc7ff;animation-delay:-2.25s"><path d="M172 20.5v5" stroke="#6d6890" stroke-width="3"/><ellipse cx="172" cy="30.5" rx="4" ry="6" fill="currentColor"/></g><g style="color:#f5c86a;animation-delay:-1.0s"><path d="M228 20.5v5" stroke="#6d6890" stroke-width="3"/><ellipse cx="228" cy="30.5" rx="4" ry="6" fill="currentColor"/></g><g style="color:#8fc7ff;animation-delay:-2.75s"><path d="M276 32.5v5" stroke="#6d6890" stroke-width="3"/><ellipse cx="276" cy="42.5" rx="4" ry="6" fill="currentColor"/></g><g style="color:#f5c86a;animation-delay:-1.5s"><path d="M324 32.5v5" stroke="#6d6890" stroke-width="3"/><ellipse cx="324" cy="42.5" rx="4" ry="6" fill="currentColor"/></g><g style="color:#8fc7ff;animation-delay:-0.25s"><path d="M372 20.5v5" stroke="#6d6890" stroke-width="3"/><ellipse cx="372" cy="30.5" rx="4" ry="6" fill="currentColor"/></g><g style="color:#f5c86a;animation-delay:-2.0s"><path d="M428 20.5v5" stroke="#6d6890" stroke-width="3"/><ellipse cx="428" cy="30.5" rx="4" ry="6" fill="currentColor"/></g><g style="color:#8fc7ff;animation-delay:-0.75s"><path d="M476 32.5v5" stroke="#6d6890" stroke-width="3"/><ellipse cx="476" cy="42.5" rx="4" ry="6" fill="currentColor"/></g><g style="color:#f5c86a;animation-delay:-2.5s"><path d="M524 32.5v5" stroke="#6d6890" stroke-width="3"/><ellipse cx="524" cy="42.5" rx="4" ry="6" fill="currentColor"/></g><g style="color:#8fc7ff;animation-delay:-1.25s"><path d="M572 20.5v5" stroke="#6d6890" stroke-width="3"/><ellipse cx="572" cy="30.5" rx="4" ry="6" fill="currentColor"/></g></svg>
+</section>
+
+<section>
+  <h2>Ott leszel velünk?</h2>
+  <p class="lead">Írd be a neved, és jelezd, hogy szeretnél-e LAN Partyzni!</p>
+  <form class="card" id="f">
+    <label for="nev">Név</label>
+    <input type="text" id="nev" name="nev" required maxlength="60" autocomplete="name">
+    <fieldset>
+      <legend>Szeretnél LAN Partyzni?</legend>
+      <label class="opt"><input type="radio" name="lan" value="Igen" required> Igen!</label>
+      <label class="opt"><input type="radio" name="lan" value="Nem"> Nem, inkább mást csinálok.</label>
+    </fieldset>
+    <div class="hp" aria-hidden="true"><input name="weboldal" tabindex="-1" autocomplete="off"></div>
+    <button>Jelentkezés elküldése</button>
+    <p id="msg" role="status"></p>
+  </form>
+</section>
+</main>
+<footer><p>Őrbottyáni Baptista Ifjúság | 2026–2027</p><p>Találkozunk szilveszterkor! ❤️</p></footer>
+
+<script>
+// IDE másold az Apps Script webalkalmazás URL-jét (…/exec végű):
+const API = "https://script.google.com/macros/s/AKfycbwo7ZmusI2bFEC8pz2Pe8Cw7mFsyw8Z-TKqIRkwSHrT96wp9MX0hcHUeJsroGK8We3R9Q/exec";
+
+const $ = s => document.querySelector(s);
+const START = Date.parse("2026-12-31T22:00:00+01:00");
+const NEWYEAR = Date.parse("2027-01-01T00:00:00+01:00");
+const units = ["nap","óra","perc","mp"];
+document.querySelectorAll(".digits").forEach(d =>
+  d.innerHTML = units.map(u => `<div><span class="num">0</span><small>${u}</small></div>`).join(""));
+
+function show(id, ms, visible, up) {
+  const el = $(id), s = Math.max(0, up ? Math.floor(ms/1000) : Math.ceil(ms/1000));
+  el.hidden = !visible;
+  const v = [s/86400, s/3600%24, s/60%60, s%60].map(Math.floor);
+  el.querySelectorAll(".num").forEach((n,i) => n.textContent = String(v[i]).padStart(2,"0"));
+}
+let before = Date.now() < NEWYEAR;
+function tick() {
+  const now = Date.now();
+  show("#t1", START-now, now < START);
+  show("#t2", NEWYEAR-now, now >= START && now < NEWYEAR);
+  show("#t3", now-NEWYEAR, now >= NEWYEAR, true);
+  if (before && now >= NEWYEAR) { before = false; show_big(); }
+  setTimeout(tick, 1000 - now % 1000 + 5);
+}
+
+/* csillagok, tűzijáték, konfetti egyetlen vásznon */
+const c = $("#sky"), x = c.getContext("2d");
+let on = true; // a látogató a gombbal kikapcsolhatja
+let W, H, stars, parts = [];
+function size() {
+  const r = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight; c.width = W*r; c.height = H*r; x.setTransform(r,0,0,r,0,0);
+  stars = Array.from({length: Math.min(110, W/8)}, () => ({x:Math.random()*W, y:Math.random()*H, r:Math.random()*1.4+.3, p:Math.random()*6}));
+}
+const colors = ["#f5c86a","#ffffff","#8fc7ff","#c9a2ff"];
+const pick = () => colors[Math.random()*colors.length|0];
+function burst(px, py, n) {
+  const col = pick();
+  for (let i=0; i<n; i++) {
+    const a = Math.random()*6.283, v = Math.random()*4.5+.8;
+    parts.push({x:px, y:py, vx:Math.cos(a)*v, vy:Math.sin(a)*v, life:1, col, s:2.4});
+  }
+}
+function launch() {
+  const top = H*(.1+Math.random()*.4);
+  parts.push({x:W*(.08+Math.random()*.84), y:H, vx:Math.random()-.5, vy:-Math.sqrt(.24*(H-top)), life:3, col:pick(), s:3, rocket:true});
+}
+function confetti(n) {
+  for (let i=0; i<n; i++) parts.push({x:Math.random()*W, y:-Math.random()*H*.4, vx:Math.random()-.5, vy:Math.random()*2+1, life:2.4, col:pick(), s:5, conf:true});
+}
+function show_big() {
+  if (!on) return;
+  for (let i=0; i<9; i++) setTimeout(() => burst(W*(.1+Math.random()*.8), H*(.1+Math.random()*.5), 70), i*300);
+  confetti(90);
+}
+function draw(t) {
+  x.clearRect(0,0,W,H);
+  for (const s of stars) {
+    s.y -= .08; if (s.y < 0) s.y = H;
+    x.globalAlpha = .35 + .5*Math.abs(Math.sin(t/900+s.p));
+    x.fillStyle = "#fff"; x.fillRect(s.x, s.y, s.r, s.r);
+  }
+  parts = parts.filter(p => p.life > 0 && p.y < H+20);
+  for (const p of parts) {
+    p.x += p.vx; p.y += p.vy;
+    if (p.rocket) {
+      p.vy += .12;
+      if (p.vy >= 0) { p.life = 0; burst(p.x, p.y, W < 600 ? 70 : 110); }
+    } else if (!p.conf) { p.vy += .035; p.vx *= .975; p.vy *= .985; }
+    if (!p.rocket) p.life -= p.conf ? .006 : .011;
+    x.globalAlpha = Math.max(0, Math.min(1, p.life));
+    if (p.conf) { x.fillStyle = p.col; x.fillRect(p.x, p.y, p.s, p.s*1.6); }
+    else {
+      x.strokeStyle = p.col; x.lineWidth = p.s; x.lineCap = "round";
+      x.beginPath(); x.moveTo(p.x, p.y); x.lineTo(p.x-p.vx*4, p.y-p.vy*4); x.stroke();
+    }
+  }
+  x.globalAlpha = 1;
+}
+function loop(t) { if (on) draw(t); requestAnimationFrame(loop); }
+addEventListener("resize", size); size();
+requestAnimationFrame(loop); confetti(30);
+launch(); setTimeout(launch, 350);
+setInterval(() => { if (on && !document.hidden) { launch(); if (Math.random() < .35) setTimeout(launch, 250); } }, 1470);
+$("#fx").addEventListener("click", e => {
+  on = !on; parts = []; x.clearRect(0,0,W,H);
+  document.body.classList.toggle("still", !on);
+  e.target.textContent = on ? "Animáció ki" : "Animáció be";
+});
+new IntersectionObserver((es, o) => {
+  if (es[0].isIntersecting) { show_big(); o.disconnect(); }
+}, {threshold:.8}).observe($("#ejfel"));
+tick();
+
+/* jelentkezés */
+const f = $("#f"), msg = $("#msg"), btn = f.querySelector("button"), loaded = Date.now();
+f.addEventListener("submit", async e => {
+  e.preventDefault();
+  const d = new FormData(f), nev = d.get("nev").trim();
+  if (nev.length < 2) { msg.textContent = "Írd be a neved (legalább 2 karakter)."; $("#nev").focus(); return; }
+  if (!API) { msg.textContent = "A jelentkezés még nincs beállítva, a jelentkezésed nem lett elmentve."; return; }
+  btn.disabled = true; msg.textContent = "Küldés…";
+  try {
+    const res = await fetch(API, {method:"POST", body: JSON.stringify({nev, lan:d.get("lan"), weboldal:d.get("weboldal"), ms: Date.now()-loaded})});
+    const out = await res.json();
+    if (!out.ok) throw new Error(out.error);
+    msg.textContent = "Köszönjük a jelentkezést! Várunk szeretettel! 🎉";
+    f.reset(); if (on) confetti(70);
+  } catch (err) {
+    msg.textContent = "Nem sikerült elmenteni. " + (err.message && !(err instanceof TypeError) && !(err instanceof SyntaxError) ? err.message : "Ellenőrizd a netet, és próbáld újra.");
+  }
+  btn.disabled = false;
+});
+</script>
+</body>
+</html>
